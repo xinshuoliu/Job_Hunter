@@ -22,6 +22,7 @@ providers:
   lever: true
   ashby: true
   simplify: true
+  jobspy: false   # reads boards.jobspy.file, written by scripts/jobspy_export.py
 
 boards:
   locations:
@@ -38,6 +39,8 @@ boards:
     - cohere
     - hopper
     - valence: "Valence Labs"
+  jobspy:
+    file: "jobspy.json"
   simplify:
     max_age_days: 45
     urls:

@@ -32,7 +32,9 @@ public final class ProviderRegistry {
             board("ashby", true, c -> !c.getAshbyBoards().isEmpty(),
                     c -> new AshbyProvider(c.getAshbyBoards())),
             board("simplify", false, c -> true,
-                    c -> new SimplifyProvider(c.getSimplifyUrls(), c.getSimplifyMaxAgeDays())));
+                    c -> new SimplifyProvider(c.getSimplifyUrls(), c.getSimplifyMaxAgeDays())),
+            search("jobspy", false, c -> present(c.getJobSpyFile()),
+                    c -> new JobSpyProvider(c.getJobSpyFile())));
 
     private ProviderRegistry() {
     }
