@@ -4,7 +4,15 @@ import com.jobhunter.model.ApplicationStatus;
 import com.jobhunter.model.Job;
 import com.jobhunter.storage.JobRepository;
 
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+
+import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -65,6 +73,59 @@ public class TrackerCommands {
                 out.println("       " + job.getUrl());
             }
         }
+        return 0;
+    }
+
+    /**
+     * Writes jobs not yet exported as a JSON array (stdout, or --out FILE) and marks them exported,
+     * so each job is handed over once. --peek skips the marking, --all ignores it.
+     */
+    public int export(CommandLine cmd) {
+        int limit = 1000;
+        String limitArg = cmd.option("--limit");
+        if (limitArg != null) {
+            try {
+                limit = Math.max(1, Integer.parseInt(limitArg));
+            } catch (NumberFormatException e) {
+                out.println("--limit must be a number");
+                return 2;
+            }
+        }
+        boolean all = cmd.arguments().contains("--all");
+        boolean peek = cmd.arguments().contains("--peek");
+
+        List<Job> jobs = all ? repository.list(null, limit) : repository.findUnexported(limit);
+
+        JsonArray array = new JsonArray();
+        for (Job job : jobs) {
+            JsonObject o = new JsonObject();
+            o.addProperty("id", job.getId());
+            o.addProperty("source", job.getSource());
+            o.addProperty("title", job.getTitle());
+            o.addProperty("company", job.getCompany());
+            o.addProperty("location", job.getLocation());
+            o.addProperty("url", job.getUrl());
+            o.addProperty("posted_at", job.getPostedAt() == null ? null : job.getPostedAt().toString());
+            o.addProperty("fetched_at", job.getFetchedAt() == null ? null : job.getFetchedAt().toString());
+            o.addProperty("score", job.getScore());
+            o.addProperty("status", job.getStatus().key());
+            array.add(o);
+        }
+        String json = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(array);
+
+        String outFile = cmd.option("--out");
+        if (outFile != null) {
+            try {
+                Files.writeString(Path.of(outFile), json, StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                out.println("Could not write " + outFile + ": " + e.getMessage());
+                return 1;
+            }
+        } else {
+            out.println(json);
+        }
+
+        if (!all && !peek) repository.markExported(jobs);
         return 0;
     }
 

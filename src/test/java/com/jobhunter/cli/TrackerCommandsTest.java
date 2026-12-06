@@ -101,6 +101,25 @@ class TrackerCommandsTest {
         assertTrue(out.matches("(?s).*lever\\s+1.*"), out);
     }
 
+    @Test
+    @DisplayName("export hands each job over once")
+    void exportsOnce() {
+        assertEquals(0, tracker.export(CommandLine.parse(new String[]{"export", "--peek"})));
+        assertTrue(output().contains("\"company\": \"Mirego\""), output());
+        buffer.reset();
+
+        assertEquals(0, tracker.export(CommandLine.parse(new String[]{"export"})));
+        assertTrue(output().contains("lever-mirego-1"), output());
+        buffer.reset();
+
+        assertEquals(0, tracker.export(CommandLine.parse(new String[]{"export"})));
+        assertEquals("[]", output().trim());
+        buffer.reset();
+
+        assertEquals(0, tracker.export(CommandLine.parse(new String[]{"export", "--all"})));
+        assertTrue(output().contains("lever-mirego-1"), output());
+    }
+
     private String output() {
         return buffer.toString(StandardCharsets.UTF_8);
     }

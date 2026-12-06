@@ -23,7 +23,7 @@ public class JobRepository {
 
     private static final Logger log = LoggerFactory.getLogger(JobRepository.class);
 
-    private static final int SCHEMA_VERSION = 2;
+    private static final int SCHEMA_VERSION = 3;
 
     private final String dbPath;
 
@@ -116,6 +116,7 @@ public class JobRepository {
             addColumnIfMissing(conn, "score", "INTEGER");
             addColumnIfMissing(conn, "status", "TEXT NOT NULL DEFAULT 'new'");
             addColumnIfMissing(conn, "status_updated_at", "TEXT");
+            addColumnIfMissing(conn, "exported_at", "TEXT");
 
             stmt.executeUpdate("DROP INDEX IF EXISTS idx_dedup_key");
             rebuildDedupKeys(conn);
@@ -231,6 +232,29 @@ public class JobRepository {
 
     public List<Job> getUnnotifiedJobs() {
         return query("SELECT rowid, * FROM jobs WHERE notified = 0 ORDER BY fetched_at DESC");
+    }
+
+    public List<Job> findUnexported(int limit) {
+        return query("SELECT rowid, * FROM jobs WHERE exported_at IS NULL ORDER BY COALESCE(posted_at, fetched_at) DESC LIMIT ?",
+                limit);
+    }
+
+    public void markExported(List<Job> jobs) {
+        if (jobs.isEmpty()) return;
+
+        String sql = "UPDATE jobs SET exported_at = ? WHERE id = ?";
+        String now = Instant.now().toString();
+        try (Connection conn = getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (Job job : jobs) {
+                ps.setString(1, now);
+                ps.setString(2, job.getId());
+                ps.addBatch();
+            }
+            ps.executeBatch();
+            log.info("Marked {} jobs as exported", jobs.size());
+        } catch (SQLException e) {
+            log.error("Failed to mark jobs as exported: {}", e.getMessage());
+        }
     }
 
     public List<Job> findFetchedSince(Instant since) {

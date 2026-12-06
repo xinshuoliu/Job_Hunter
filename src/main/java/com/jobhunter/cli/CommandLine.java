@@ -14,6 +14,8 @@ public record CommandLine(String configPath, String command, List<String> argume
               list [--status S] [--limit N]  Show stored jobs, newest first
               mark <id> <status>             Set the application status of a job
                                              (id is the number shown by list, or the full job id)
+              export [--out F] [--peek|--all] Write jobs not yet exported as JSON, then mark them
+                                             exported (--peek keeps them, --all ignores the mark)
               stats                          Summarise jobs by status and source
               help                           Show this message
 
