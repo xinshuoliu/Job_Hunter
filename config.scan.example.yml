@@ -1,0 +1,71 @@
+# Config for the "run it" internship scan: all 4 regions (Montreal, Quebec, Canada, US).
+# Copy to config.yml. Boards come from the scan's ats_companies.json.
+search:
+  query: "software intern summer 2027"
+  location: "Canada"
+  poll_interval_minutes: 240
+
+providers:
+  adzuna: false
+  jsearch: false
+  jsearch_linkedin: false
+  greenhouse: true
+  lever: true
+  ashby: true
+  simplify: true
+
+boards:
+  locations: []   # no location scoping: filters.locations decides
+  greenhouse:
+    - databricks
+    - stripe
+    - towerresearchcapital
+    - lyft
+    - samsara
+    - datadog
+    - cloudflare
+    - anthropic
+    - figma
+    - airbnb
+    - mongodb
+    - elastic
+    - coinbase
+    - robinhood
+    - twilio
+    - gitlab
+    - asana
+  lever:
+    - palantir
+    - spotify
+  ashby:
+    - ramp
+    - openai
+    - cohere
+    - notion
+    - linear
+    - snowflake
+    - perplexity
+    - mercor
+  simplify:
+    max_age_days: 14
+    urls:
+      - "https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json"
+
+filters:
+  required_keywords: ["intern", "internship", "stage", "stagiaire", "co-op"]
+  exclude_scope: "title"
+  exclude_keywords: ["senior", "principal", "director", "phd", "fall", "winter"]
+  locations: ["Montreal", "Quebec", "Canada", "Remote", "United States", "USA"]
+  max_age_days: 14
+  reject_past_years: true
+
+dedup:
+  window_days: 120
+
+notifications:
+  console:
+    enabled: false
+
+database:
+  path: "jobs.db"
+  retention_days: 365
