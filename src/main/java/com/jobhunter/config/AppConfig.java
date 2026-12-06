@@ -47,6 +47,7 @@ public class AppConfig {
     private List<String> boardLocations = List.of();
     private List<String> simplifyUrls = List.of();
     private int simplifyMaxAgeDays;
+    private String jobSpyFile = "";
 
     private Map<String, Integer> scoringWeights = Map.of();
     private Integer minScore;
@@ -143,6 +144,9 @@ public class AppConfig {
                     .toList();
             config.simplifyUrls = simplifyUrls.isEmpty() ? List.of(DEFAULT_SIMPLIFY_URL) : simplifyUrls;
             config.simplifyMaxAgeDays = getInt(simplify, "max_age_days", 45);
+
+            Map<String, Object> jobSpy = (Map<String, Object>) boards.getOrDefault("jobspy", Map.of());
+            config.jobSpyFile = resolve(String.valueOf(jobSpy.getOrDefault("file", "")));
 
             Map<String, Object> notifications = (Map<String, Object>) root.getOrDefault("notifications", Map.of());
 
@@ -289,6 +293,7 @@ public class AppConfig {
     public List<String> getBoardLocations() { return boardLocations; }
     public List<String> getSimplifyUrls() { return simplifyUrls; }
     public int getSimplifyMaxAgeDays() { return simplifyMaxAgeDays; }
+    public String getJobSpyFile() { return jobSpyFile; }
     public int getStatusIntervalHours() { return statusIntervalHours; }
     public boolean isDigestMode() { return digestMode; }
     public int getDigestHour() { return digestHour; }
