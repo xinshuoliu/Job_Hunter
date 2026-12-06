@@ -36,7 +36,7 @@ public class App {
 
         int exitCode = switch (cmd.command()) {
             case "run", "once" -> runScheduler(cmd);
-            case "list", "mark", "stats" -> runTracker(cmd);
+            case "list", "mark", "stats", "export" -> runTracker(cmd);
             case "help" -> printUsage(0);
             default -> {
                 System.err.println("Unknown command '" + cmd.command() + "'");
@@ -61,6 +61,7 @@ public class App {
             return switch (cmd.command()) {
                 case "list" -> tracker.list(cmd);
                 case "mark" -> tracker.mark(cmd);
+                case "export" -> tracker.export(cmd);
                 default -> tracker.stats();
             };
         } catch (IllegalArgumentException e) {
